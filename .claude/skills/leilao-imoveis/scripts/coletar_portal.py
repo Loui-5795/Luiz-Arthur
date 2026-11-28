@@ -31,7 +31,16 @@ def pagina_de_erro(txt):
     return any(m in txt for m in ERRO_BORDA)
 
 
+# Motivo da ultima falha de curl(), para que quem chama possa dizer o que houve
+# em vez de supor. Ate 28/11/2026 a mensagem de busca vazia dizia que praca
+# vazia e antirrobo "daqui se parecem". Deixaram de se parecer no dia em que o
+# coletor passou a reconhecer a pagina de erro da borda: resposta recusada por
+# pagina de erro e' bloqueio; resposta valida sem lote nenhum e' praca vazia.
+ULTIMA_FALHA = {"motivo": ""}
+
+
 def curl(url, data=None, tentativas=4):
+    ULTIMA_FALHA["motivo"] = ""
     for n in range(tentativas):
         # 120s: em 23/11/2026 a propria borda do portal so desiste aos 120s, e
         # uma pagina simples levou 42s. O limite de 60s rejeitava como falha o
@@ -51,6 +60,14 @@ def curl(url, data=None, tentativas=4):
             txt = r.stdout.decode("latin-1", "replace")
         if "302 Found" not in txt and len(txt) > 50 and not pagina_de_erro(txt):
             return txt
+        if pagina_de_erro(txt):
+            ULTIMA_FALHA["motivo"] = "pagina de erro da borda (bloqueio ou indisponibilidade)"
+        elif "302 Found" in txt:
+            ULTIMA_FALHA["motivo"] = "redirecionamento para o validador antirrobo"
+        elif not txt:
+            ULTIMA_FALHA["motivo"] = "resposta vazia ou tempo esgotado"
+        else:
+            ULTIMA_FALHA["motivo"] = "resposta curta demais para ser conteudo"
         time.sleep(2 * (n + 1))          # bot manager: recua e tenta de novo
     return ""
 
@@ -247,18 +264,25 @@ def buscar_ids(uf, cod_cidade, tentativas=4):
         for v in re.findall(r"hdnImov\d+'\s+value=([\d_]+)", pesq):
             ids += [x for x in v.split("_") if x.strip()]
         if ids:
-            return sorted(set(ids)), n + 1
+            return sorted(set(ids)), n + 1, ""
+        # Sem lote: o motivo esta em ULTIMA_FALHA se a resposta foi recusada.
+        # Se a resposta veio boa e nao tinha lote, a praca esta vazia de fato.
+        motivo = ULTIMA_FALHA["motivo"] or ("resposta valida sem lote algum" if pesq
+                                            else "resposta vazia")
         time.sleep(2.0 * (n + 1))
-    return [], tentativas
+    return [], tentativas, motivo
 
 
 def coletar(uf, cod_cidade, nome_cidade):
-    ids, voltas = buscar_ids(uf, cod_cidade)
+    ids, voltas, motivo = buscar_ids(uf, cod_cidade)
     if not ids:
         raise ColetaIncompleta(
-            "%s/%s: a busca nao devolveu lote nenhum em %d tentativas. Pode ser "
-            "praca vazia, pode ser o antirrobo barrando a consulta -- e daqui as "
-            "duas se parecem. Nada foi gravado." % (nome_cidade, uf, voltas))
+            "%s/%s: a busca nao devolveu lote nenhum em %d tentativas. Motivo "
+            "da ultima: %s. Nada foi gravado.%s" % (
+                nome_cidade, uf, voltas, motivo,
+                "" if "valida sem lote" not in motivo else
+                " A resposta do portal veio boa e sem lote algum: isto e' praca"
+                " vazia, nao bloqueio."))
     print("%s/%s: %d lotes no portal%s" % (
         nome_cidade, uf, len(ids),
         "" if voltas == 1 else " (busca vazia em %d tentativa(s) antes)" % (voltas - 1)),

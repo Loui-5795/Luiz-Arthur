@@ -266,3 +266,20 @@ identificador isolado, devolve a página genérica de ~25 KB — idêntica para 
 existente e para lote que saiu de verdade. O portal não tem consulta por
 identificador independente da busca, e por isso a ausência na busca é a única
 informação disponível.
+
+## Os dois modos de falha do portal, e como distingui-los
+
+Desde 28/11/2026 o coletor nomeia o motivo da busca vazia, em vez de supor.
+Os modos já observados:
+
+| Código | Página | Diagnóstico | Comportamento |
+|---|---|---|---|
+| **504** | erro da borda (Azion) | origem da Caixa não responde | passa sozinho; esperar |
+| **403** | erro da borda (Azion) | bot manager barrando a consulta | política de quem publica |
+| **302** | redireciona | sessão não aquecida ou validador antirrobô | reaquecer e repetir |
+| **200** | resposta válida, zero lote | **praça vazia de fato** | registrar como estoque zero |
+
+A mensagem de falha reproduz o motivo da última tentativa, e quando a resposta
+vem válida e sem lote algum diz expressamente que isto é praça vazia, não
+bloqueio. **Rodada com 403 ou 504 não se entrega**, e não se manda a planilha
+anterior no lugar.

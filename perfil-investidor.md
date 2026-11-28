@@ -589,6 +589,61 @@ sem ser arrematado. A chave passou a ser **(data, lote)**, e o caso foi testado
 nos dois sentidos: duas saídas do mesmo lote em datas distintas entram ambas;
 a repetição exata continua sendo descartada.
 
+### Rodada não entregue, e pela primeira vez com a causa nomeada pelo próprio coletor — 28/11/2026, 19h
+
+A varredura das 19h de 28/11 **não foi entregue**. Não há planilha desta rodada,
+e não mando a da manhã no lugar dela.
+
+**A causa, medida:** o endpoint de busca do portal responde **HTTP 403** com a
+página de erro da borda (Azion). As três cidades voltaram vazias, em quatro
+tentativas cada, e Palhoça em mais quatro na repetição — oito ao todo. O
+aquecimento da sessão responde 302, isto é, redireciona para o validador
+antirrobô.
+
+É falha **diferente** da de 22 e 23/11. Ali o portal estava indisponível, com
+504 na borda porque a origem da Caixa não respondia. **Aqui a origem não é nem
+consultada: o bot manager barra a consulta antes.** São dois modos de falha, com
+dois códigos distintos, e convém não confundi-los — o primeiro passa sozinho, o
+segundo é política de quem publica.
+
+#### O que esta rodada provou sobre o conserto de 23/11
+
+Em 23/11 ensinei o coletor a reconhecer a página de erro da borda, porque ela
+tem 10 KB e passaria no teste de tamanho, sendo lida como ficha de imóvel.
+**Hoje foi a primeira vez que esse conserto operou em condições reais, e operou
+certo:** as respostas de 10.427 bytes foram recusadas, nada foi gravado, e o
+coletor saiu com código 2. Sem ele, esta rodada teria produzido cinquenta linhas
+de campos vazios, o diff as leria como alteração do mercado, e o histórico
+registraria um êxodo que não houve.
+
+#### E uma frase minha que deixou de ser verdadeira
+
+A mensagem de falha do coletor dizia, desde outubro, que busca vazia pode ser
+"praça vazia ou antirrobô — e daqui as duas se parecem". **Isso era verdade
+quando foi escrito e deixou de ser no dia em que o coletor passou a reconhecer a
+página de erro.** Desde então ele sabe a diferença e não a dizia.
+
+Corrigido: o `curl()` passou a registrar o motivo da última recusa — página de
+erro da borda, redirecionamento para o validador, resposta vazia ou resposta
+curta demais — e a mensagem de falha o reproduz. Quando a resposta vier **válida
+e sem lote algum**, a mensagem diz expressamente que **isto é praça vazia, não
+bloqueio**. A falha de hoje saiu assim:
+
+> `PALHOCA/SC: a busca nao devolveu lote nenhum em 4 tentativas. Motivo da
+> ultima: pagina de erro da borda (bloqueio ou indisponibilidade). Nada foi
+> gravado.`
+
+**A lição de método, que é a terceira desta mesma família.** Um instrumento que
+ganha capacidade nova e conserva a mensagem antiga **mente por omissão**: diz
+que não sabe o que já sabe. Em perícia é o laudo que repete a ressalva de uma
+diligência que depois se realizou. **Quando se melhora o instrumento, revisa-se
+o que ele declara** — e não apenas o que ele faz.
+
+**Nada se conclui sobre a praça.** O último retrato é o das 07h de hoje, com 47
+lotes. As quatro saídas então postas em quarentena **não tiveram a segunda
+rodada que as confirmaria**, de sorte que seguem pendentes — e, pela regra, assim
+devem seguir até que uma coleta vingue.
+
 ### Quatro em quatro: a pauta cumpriu-se à data — 28/11/2026
 
 Coleta íntegra: 20 lotes em Palhoça, 27 no 2º anel, 47 no total.
