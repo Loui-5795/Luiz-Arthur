@@ -589,6 +589,58 @@ sem ser arrematado. A chave passou a ser **(data, lote)**, e o caso foi testado
 nos dois sentidos: duas saídas do mesmo lote em datas distintas entram ambas;
 a repetição exata continua sendo descartada.
 
+### Terceira rodada barrada, e a hipótese do volume não se sustenta — 29/11/2026, 19h
+
+A varredura das 19h de 29/11 **não foi entregue**. Terceira rodada consecutiva
+barrada: **HTTP 403** com a página de erro da borda, nas três cidades. Uma única
+medição de confirmação, conforme a parcimônia que esta manhã impôs a mim mesmo.
+
+#### O que a redução de ritmo mostrou — e o que ela não podia mostrar
+
+Esta manhã reduzi a taxa de pedido em cinco vezes, levantando a pausa entre
+páginas de detalhe de 0,4 para 2,0 segundos, sob a hipótese de que o volume
+acumulado da semana houvesse provocado o bloqueio.
+
+**A medida não testou a hipótese, e eu devia ter percebido isso ao tomá-la.** O
+403 ocorre **na busca da cidade**, que é a primeira requisição útil da rodada —
+antes de qualquer página de detalhe. **A pausa entre detalhes não chega a ser
+aplicada numa rodada que morre na busca.** Alterei o ritmo de uma etapa que nem
+é alcançada.
+
+Isto não anula a providência: pedir menos continua certo como conduta, e a pausa
+de 2,0 s fica. **Mas a hipótese do volume perde o apoio que eu lhe atribuí**, e
+por dois motivos independentes:
+
+1. **O bloqueio já dura cerca de vinte e quatro horas** — começou na noite de
+   28/11 e persiste nas três rodadas seguintes. Limite de taxa típico se reabre
+   em minutos ou horas, não em dias.
+2. **A rodada das 07h de 28/11 foi coletada integralmente**, com 47 lotes, ao
+   ritmo antigo. Se o volume acumulado fosse a causa, o corte teria vindo antes
+   dela, não doze horas depois.
+
+**Fica, portanto, sem causa determinada.** Pode ser mudança de política do bot
+manager, pode ser bloqueio do endereço de saída deste ambiente, pode ser
+alteração do próprio portal. **Nenhuma dessas eu consigo distinguir de fora, e
+não vou escolher a mais conveniente para parecer que sei.**
+
+#### Uma lição de método sobre a providência precipitada
+
+Tomei uma medida correta por uma razão que não se verificava. **Isso é diferente
+de errar o diagnóstico: é agir antes de o diagnóstico ser possível** — e a
+providência, por ser virtuosa, disfarçou a precipitação.
+
+Em perícia há o paralelo exato: a diligência complementar que não responde ao
+quesito. Ela é trabalhosa, parece zelo, e consome prazo sem aproximar a conclusão.
+**Antes de tomar providência, verifique-se de que ela incide sobre a etapa onde o
+problema está** — e não sobre a etapa que se sabe consertar.
+
+**Estado da praça:** o último retrato é o das 07h de 28/11, com 47 lotes, e o
+intervalo de observação chega a trinta e seis horas. As quatro saídas em
+quarentena seguem pendentes, e assim ficarão até que uma coleta vingue. **Entre
+os lotes sem retrato estão os cinco de Bela Vista cuja pauta eu levantei, dois
+deles com 2º leilão em 04/12** — isto é, a janela está se fechando sem
+acompanhamento.
+
 ### Segunda rodada barrada, e uma hipótese que me diz respeito — 29/11/2026
 
 A varredura das 07h de 29/11 **também não foi entregue**. O portal responde
