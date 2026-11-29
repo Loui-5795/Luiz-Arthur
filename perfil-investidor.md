@@ -589,6 +589,55 @@ sem ser arrematado. A chave passou a ser **(data, lote)**, e o caso foi testado
 nos dois sentidos: duas saídas do mesmo lote em datas distintas entram ambas;
 a repetição exata continua sendo descartada.
 
+### Segunda rodada barrada, e uma hipótese que me diz respeito — 29/11/2026
+
+A varredura das 07h de 29/11 **também não foi entregue**. O portal responde
+**HTTP 403** com a página de erro da borda, nas três cidades, em quatro
+tentativas cada; o aquecimento responde 302. É o mesmo quadro de ontem à noite,
+medido com os mesmos instrumentos.
+
+#### A hipótese, e por que ela me implica
+
+Não sei o motivo do bloqueio e não o descubro de fora. Mas há uma causa possível
+que **depende de mim**, e seria desonesto não a nomear: **o volume de requisições
+que esta rotina faz, e que eu aumentei nesta semana.**
+
+A conta é simples:
+
+| | Requisições |
+|---|---|
+| Por rodada (aquecimento + busca + 1 detalhe por lote, 3 cidades) | **53** |
+| Por dia, duas rodadas | **106** |
+| Em sete dias | **≈ 740** |
+
+E isto é o piso. **Acima dele, a semana teve medições extras minhas**: as
+sondagens de tempo-limite de 23/11, o levantamento de degraus, o teste da
+consulta direta à página de detalhe em 25/11, as repetições de diagnóstico de
+ontem. Cada uma foi justificada no seu momento; **somadas, elevaram o pedido
+muito acima do ritmo normal da rotina.**
+
+#### A conduta que isto impõe
+
+Diante de um 403, o cliente bem comportado **pede menos e mais devagar** — não
+insiste no mesmo ritmo nem procura contornar o controle de quem publica. O dado
+é público e a Caixa o oferece; o que não se faz é consumi-lo com voracidade e
+depois reclamar do limite.
+
+Providência tomada: a pausa entre páginas de detalhe subiu de **0,4 para 2,0
+segundos**. A coleta de uma cidade passa de uns vinte segundos para cerca de um
+minuto — **custo irrelevante para quem roda duas vezes ao dia**, e redução de
+cinco vezes na taxa de pedido. As medições de diagnóstico, por sua vez, passam a
+ser feitas com parcimônia e só quando houver pergunta que as exija.
+
+**Não prometo que isto destrave o portal**, porque não conheço a regra que ele
+aplica. Afirmo apenas que o ritmo anterior era defensável como engenharia e
+discutível como conduta, e que o novo é melhor nas duas contas.
+
+**Nada se conclui sobre a praça.** O último retrato segue sendo o das 07h de
+28/11, com 47 lotes, e as quatro saídas em quarentena continuam sem a segunda
+rodada que as confirmaria. **Duas rodadas perdidas, e o intervalo de observação
+chega a vinte e quatro horas.**
+
 ### Rodada não entregue, e pela primeira vez com a causa nomeada pelo próprio coletor — 28/11/2026, 19h
 
 A varredura das 19h de 28/11 **não foi entregue**. Não há planilha desta rodada,

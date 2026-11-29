@@ -283,3 +283,19 @@ A mensagem de falha reproduz o motivo da última tentativa, e quando a resposta
 vem válida e sem lote algum diz expressamente que isto é praça vazia, não
 bloqueio. **Rodada com 403 ou 504 não se entrega**, e não se manda a planilha
 anterior no lugar.
+
+## Diante de 403, pedir menos — nunca contornar
+
+Em 28 e 29/11/2026 o portal respondeu 403 em duas rodadas seguidas. A rotina
+pede cerca de 53 requisições por rodada e 106 por dia, e aquela semana teve
+medições extras de diagnóstico acima disso.
+
+Conduta fixada: **a pausa entre páginas de detalhe é de 2,0 segundos**
+(`PAUSA_ENTRE_LOTES` no coletor), e as medições de diagnóstico se fazem com
+parcimônia, só quando houver pergunta que as exija. Diante de 403 **não se
+insiste no mesmo ritmo e não se procura contornar o controle de quem publica** —
+o dado é público e oferecido pela Caixa; consumi-lo com voracidade é que não se
+faz.
+
+Se o 403 persistir com o ritmo reduzido, a causa não é o volume, e a rodada se
+reporta como não entregue, com o código de estado medido.

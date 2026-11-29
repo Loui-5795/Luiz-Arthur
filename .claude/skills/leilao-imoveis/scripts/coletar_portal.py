@@ -26,6 +26,16 @@ CJ = os.path.join(tempfile.gettempdir(), "caixa-cookies-%d.txt" % os.getpid())
 # fosse a ficha do lote, gerando campos vazios em vez de falha declarada.
 ERRO_BORDA = ("Azion - Default error page", "error-header__title")
 
+# Pausa entre paginas de detalhe. Era 0,4s ate 29/11/2026, quando o portal
+# passou a responder 403 na busca por duas rodadas seguidas. A rotina pede
+# cerca de 53 requisicoes por rodada e 106 por dia; em sete dias foram umas
+# 740, sem contar as medicoes extras da semana. Nao se sabe o limite do portal,
+# e nao se descobre de fora. Diante de 403, a conduta correta de um cliente bem
+# comportado e' pedir menos e mais devagar -- nao insistir no mesmo ritmo.
+# 2,0s triplica a duracao da coleta (de ~20s para ~1min por cidade), que e'
+# custo irrelevante para quem roda duas vezes ao dia.
+PAUSA_ENTRE_LOTES = 2.0
+
 
 def pagina_de_erro(txt):
     return any(m in txt for m in ERRO_BORDA)
@@ -300,7 +310,7 @@ def coletar(uf, cod_cidade, nome_cidade):
         print("  [%d/%d] %-14s %-22s %-12s %s" % (
             i, len(ids), cod, linha["Bairro"][:22], linha["Preco"],
             linha["Modalidade"][:20]), file=sys.stderr)
-        time.sleep(0.4)
+        time.sleep(PAUSA_ENTRE_LOTES)
 
     if falhos:
         raise ColetaIncompleta(
