@@ -589,6 +589,67 @@ sem ser arrematado. A chave passou a ser **(data, lote)**, e o caso foi testado
 nos dois sentidos: duas saídas do mesmo lote em datas distintas entram ambas;
 a repetição exata continua sendo descartada.
 
+### Quinta rodada barrada, e o caminho que não depende de espera — 30/11/2026, 19h
+
+Quinta rodada consecutiva não entregue, pela mesma causa de hoje à manhã: a
+borda da Caixa recusa o endereço de saída deste ambiente em todo o domínio.
+Verificado com **uma única requisição** ao host vizinho — `www.caixa.gov.br`,
+HTTP 403 —, conforme a regra que a própria manhã produziu.
+
+**Repetir o mesmo relatório a cada doze horas não é acompanhamento.** Por isso
+esta rodada foi usada para preparar a segunda das três alternativas: coletar de
+outra rede.
+
+#### O coletor avulso, em `ferramentas/coletar-no-seu-computador/`
+
+Um arquivo Python de 232 linhas, **sem dependência alguma** além da biblioteca
+padrão — não precisa de `openpyxl`, nem de `curl`, nem de instalação de pacote.
+Acompanha um `coletar.bat` para duplo clique no Windows e um `COMO-USAR.md` em
+linguagem corrente, com o passo da caixinha `Add python.exe to PATH`, que é o
+único detalhe de instalação que costuma falhar.
+
+**A divisão de trabalho é a que importa:** o computador dela faz **só a coleta**,
+que é a parte que depende da rede; a triagem, a precificação e a planilha
+continuam aqui, a partir do CSV.
+
+#### O cuidado que custou mais trabalho do que o próprio coletor
+
+A primeira versão gravava **25 colunas**. O coletor do acompanhamento grava
+**36**. Um CSV com menos colunas seria lido pelo `conferir_coleta.py` como
+*campo que esvaziou em bloco* — que é precisamente o alarme de mudança na fonte,
+e dos piores alarmes falsos possíveis, porque **parece fato do mercado**.
+
+Alinhei o esquema coluna por coluna e verifiquei por comparação com o cabeçalho
+de um CSV real: **36 colunas, os mesmos nomes, na mesma ordem.** Os dois
+coletores produzem arquivos intercambiáveis.
+
+#### O que foi testado, e o que não pôde ser
+
+Testado sem rede, com ficha sintética construída a partir dos campos reais do
+portal:
+
+| Caso | Resultado |
+|---|---|
+| Página de erro da borda reconhecida e recusada | passa |
+| Ficha de apartamento: 36 campos extraídos | passa |
+| Desconto calculado quando a página não o declara | passa — 32,48% |
+| Terreno sem área privativa, aceito pela área do terreno | passa |
+| Lote sem preço, recusado | passa |
+| Coleta vazia: **nenhum arquivo gravado**, código de saída 2 | passa |
+| Coleta com sucesso: CSV legível, 36 colunas | passa |
+| Esquema idêntico ao do coletor do acompanhamento | passa |
+
+**Não pôde ser testado contra o portal real**, por motivo óbvio: a rede daqui
+está barrada. **Isto é limitação declarada, não suposição favorável.** As
+expressões de extração são as mesmas, linha por linha, do coletor que funcionou
+em cento e quarenta e duas coletas — o que é boa evidência e não é prova. Se a
+primeira execução na rede dela trouxer campo vazio, o programa anuncia na tela e
+recusa o lote, em vez de gravar meia ficha.
+
+**Estado da praça:** último retrato nas 07h de 28/11, 47 lotes; observação
+parada há **sessenta horas**. Os dois lotes de Bela Vista com 2º leilão em
+**04/12** estão a quatro dias do certame, sem acompanhamento.
+
 ### O bloqueio não é do portal de leilões: é de toda a Caixa — 30/11/2026
 
 Quarta rodada consecutiva não entregue. E uma única medição nova, feita hoje,
