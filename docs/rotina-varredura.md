@@ -299,3 +299,21 @@ faz.
 
 Se o 403 persistir com o ritmo reduzido, a causa não é o volume, e a rodada se
 reporta como não entregue, com o código de estado medido.
+
+## Antes de supor a causa de um bloqueio, consultar um host vizinho
+
+Em 30/11/2026, ao quarto dia de 403, uma única requisição a `www.caixa.gov.br`
+— host que a rotina nunca pediu — devolveu o mesmo 403 com a mesma página de
+erro da Azion. **O bloqueio era da borda da Caixa contra o endereço de saída do
+ambiente, em todo o domínio**, e não do endpoint de busca nem do volume de
+pedidos da rotina.
+
+Regra que fica: diante de bloqueio, **a primeira medição é num host vizinho que
+a rotina não usa**. Ela custa uma requisição e separa de uma vez "bloquearam o
+que eu faço" de "bloquearam quem eu sou". Só depois valem as hipóteses sobre
+ritmo, cabeçalhos ou endpoint.
+
+**Nunca contornar**: não se troca identificação, não se varia origem, não se
+procura rota alternativa — seja o dado público ou não. Reporta-se o bloqueio e
+oferecem-se as alternativas legítimas (esperar, coletar de outra rede, consulta
+manual).

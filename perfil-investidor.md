@@ -589,6 +589,65 @@ sem ser arrematado. A chave passou a ser **(data, lote)**, e o caso foi testado
 nos dois sentidos: duas saídas do mesmo lote em datas distintas entram ambas;
 a repetição exata continua sendo descartada.
 
+### O bloqueio não é do portal de leilões: é de toda a Caixa — 30/11/2026
+
+Quarta rodada consecutiva não entregue. E uma única medição nova, feita hoje,
+identifica a causa e desfaz tudo o que eu vinha supondo.
+
+Consultei **`www.caixa.gov.br`** — a página inicial do banco, host distinto do
+portal de leilões e **que esta rotina jamais requisitou uma vez sequer**:
+
+| Endereço | Resposta |
+|---|---|
+| `venda-imoveis.caixa.gov.br/sistema/busca-imovel.asp` | **302** (redireciona) |
+| `www.caixa.gov.br/Paginas/home-caixa.aspx` | **403**, 10.385 bytes, página de erro da Azion |
+
+**O site principal da Caixa, que nunca pedi, devolve o mesmo 403 e a mesma
+página de erro da mesma borda.** A conclusão é direta e não comporta as
+hipóteses anteriores: **o bloqueio não é do endpoint de busca, nem do portal de
+leilões — é da borda da Caixa recusando o endereço de saída deste ambiente, em
+todo o domínio `caixa.gov.br`.**
+
+#### O que isto encerra
+
+**A hipótese do volume está morta, e de modo definitivo.** Não se bloqueia por
+excesso de pedidos um host ao qual nunca se pediu nada. A providência de ontem —
+reduzir o ritmo — era boa conduta e permanece; **como explicação, era falsa, e já
+o era quando a propus.** Registro isto como o terceiro estágio de um mesmo erro:
+supus a causa (28/11), agi sobre a suposição (29/11, manhã), reconheci que a ação
+não testava a suposição (29/11, noite) e só hoje fiz a medição que decidia a
+questão — **uma requisição, a um host que eu podia ter consultado no primeiro
+dia.**
+
+**A lição é sobre ordem de trabalho, não sobre acerto.** A medição decisiva era a
+mais barata de todas e foi a última que fiz. Fiz primeiro as caras e
+inconclusivas, porque eram as que recaíam sobre o objeto que eu conhecia. **Em
+perícia, o quesito que separa as hipóteses deve ser respondido antes dos que as
+detalham** — e o teste que distingue costuma ser mais simples que o que descreve.
+
+#### O que isto significa para o acompanhamento, sem rodeio
+
+Não consigo destravar isto daqui, **e não vou tentar contornar o controle de quem
+publica** — trocar identificação, variar origem ou procurar rota alternativa está
+fora de questão, trate-se de dado público ou não.
+
+Restam três caminhos, e a escolha é sua:
+
+1. **Esperar.** Bloqueios de faixa de datacenter costumam ser revistos. Não há
+   prazo conhecido, e a rotina continua tentando duas vezes ao dia sem custo.
+2. **Rodar a coleta de outra rede** — do seu próprio computador, por exemplo. O
+   coletor é um script Python de uma dependência só (`openpyxl`, e nem isso para
+   coletar); de um computador doméstico o endereço de saída é outro e, muito
+   provavelmente, não barrado.
+3. **Consultar o portal manualmente** nos lotes que importam, enquanto durar.
+   Os cinco de Bela Vista da pauta, com os links, estão registrados na seção de
+   26/11.
+
+**Estado da praça:** último retrato nas 07h de 28/11, 47 lotes; **intervalo de
+observação em quarenta e oito horas.** As quatro saídas em quarentena seguem
+pendentes. Os dois lotes de Bela Vista com 2º leilão em **04/12** entram na
+semana decisiva sem acompanhamento.
+
 ### Terceira rodada barrada, e a hipótese do volume não se sustenta — 29/11/2026, 19h
 
 A varredura das 19h de 29/11 **não foi entregue**. Terceira rodada consecutiva
