@@ -589,6 +589,32 @@ sem ser arrematado. A chave passou a ser **(data, lote)**, e o caso foi testado
 nos dois sentidos: duas saídas do mesmo lote em datas distintas entram ambas;
 a repetição exata continua sendo descartada.
 
+### Sexta rodada barrada, e o contêiner reiniciado não mudou nada — 01/12/2026
+
+Sexta rodada consecutiva não entregue. Uma requisição ao host vizinho:
+`www.caixa.gov.br`, **HTTP 403**. Nada mais foi pedido ao portal, pela regra da
+parcimônia.
+
+**Um dado novo, obtido sem custo:** o contêiner desta sessão foi reconstruído
+entre as rodadas — a versão do núcleo mudou — e **o bloqueio permaneceu
+idêntico**. Reinício de contêiner normalmente troca o endereço de saída. Que o
+403 tenha sobrevivido à troca indica que **a recusa é da faixa de endereços do
+provedor, e não de um endereço individual**.
+
+A consequência prática é desfavorável e convém dizê-la: **esperar tem menos
+chance de resolver do que eu supunha ontem.** Bloqueio de endereço individual
+expira; bloqueio de faixa de datacenter tende a ser permanente, porque é regra
+de política e não medida de contenção. **Das três alternativas, a segunda —
+coletar de outra rede — passa de conveniência a caminho principal.**
+
+Verificado após a reconstrução, conforme a rotina manda: `openpyxl` presente,
+**580 arquivos de dados e 141 planilhas íntegros**, coletor avulso no lugar. O
+contêiner voltou com o repositório na cabeça do ramo.
+
+**Estado da praça:** último retrato nas 07h de 28/11, 47 lotes; observação parada
+há **setenta e duas horas**. Os dois lotes de Bela Vista com 2º leilão em
+**04/12** estão a três dias do certame.
+
 ### Quinta rodada barrada, e o caminho que não depende de espera — 30/11/2026, 19h
 
 Quinta rodada consecutiva não entregue, pela mesma causa de hoje à manhã: a
