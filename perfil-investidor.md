@@ -589,6 +589,49 @@ sem ser arrematado. A chave passou a ser **(data, lote)**, e o caso foi testado
 nos dois sentidos: duas saídas do mesmo lote em datas distintas entram ambas;
 a repetição exata continua sendo descartada.
 
+### As rodadas não entregues passam a ter tabela própria — 01/12/2026, 19h
+
+Sétima rodada consecutiva barrada, sem novidade alguma: `www.caixa.gov.br`,
+**HTTP 403**, uma requisição e nada mais.
+
+**E aqui faço uma correção de método sobre este próprio arquivo.** Vinha
+escrevendo uma seção em prosa para cada rodada barrada — três delas já diziam
+substancialmente o mesmo. **Isso é o vício que a rotina proíbe no resumo
+("não invente movimento") praticado no dossiê:** ocupar espaço de conclusão com
+repetição de estado.
+
+Criado `dados/rodadas-nao-entregues.csv`, com uma linha por rodada perdida —
+data, turno, causa, código HTTP, origem da falha e observação. Preenchido
+retroativamente desde 22/11:
+
+| Origem da falha | Rodadas |
+|---|---|
+| Borda (Azion), HTTP 403 | **7** |
+| Origem da Caixa (504 ou lentidão) | 2 |
+| **Total não entregue** | **9** |
+
+Daqui em diante, **rodada barrada que não traga fato novo entra na tabela e
+merece uma linha no resumo — não uma seção.** As seções ficam para o que se
+aprende, que é o que este arquivo existe para guardar.
+
+**E um defeito meu de dois minutos atrás, porque ele é instrutivo.** Escrevi a
+tabela à mão e usei ponto e vírgula dentro do campo de observação — que é
+justamente o separador de colunas. Três das nove linhas ficaram com sete e oito
+campos onde devia haver seis, **e o arquivo continuava bem formado aos olhos**: o
+leitor de CSV não reclamou, apenas distribuiu os dados nas colunas erradas.
+Apanhei por conferência de contagem de campos, reescrevi com o gravador de CSV
+próprio — que escapa o separador sozinho — e verifiquei que as nove linhas têm
+seis campos.
+
+**É o mesmo vício da concatenação de 29/10**, quando juntar coletas com esquemas
+diferentes produziria um CSV íntegro com os dados trocados de lugar. **Arquivo
+bem formado não é arquivo correto, e dado delimitado só se grava com ferramenta
+que conheça o delimitador.**
+
+**Estado da praça:** inalterado. Último retrato nas 07h de 28/11; observação
+parada há **oitenta e quatro horas**. Os dois lotes de Bela Vista com 2º leilão
+em **04/12** estão a menos de três dias do certame.
+
 ### Sexta rodada barrada, e o contêiner reiniciado não mudou nada — 01/12/2026
 
 Sexta rodada consecutiva não entregue. Uma requisição ao host vizinho:

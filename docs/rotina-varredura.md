@@ -317,3 +317,19 @@ ritmo, cabeçalhos ou endpoint.
 procura rota alternativa — seja o dado público ou não. Reporta-se o bloqueio e
 oferecem-se as alternativas legítimas (esperar, coletar de outra rede, consulta
 manual).
+
+## Rodada não entregue: tabela, não seção
+
+Toda rodada perdida entra em `dados/rodadas-nao-entregues.csv` (data, turno,
+causa, código HTTP, origem da falha, observação). **Seção em prosa no
+`perfil-investidor.md` só quando houver fato novo** — causa inédita, medição que
+discrimina, retificação. Repetir a mesma prosa a cada doze horas é, no dossiê, o
+mesmo vício que a rotina proíbe no resumo: ocupar espaço de conclusão com
+repetição de estado.
+
+**Nunca escrever CSV à mão.** Em 01/12/2026 esta própria tabela saiu com ponto e
+vírgula dentro do campo de observação — o separador de colunas —, e três das nove
+linhas ficaram com campos a mais, num arquivo que continuava bem formado aos
+olhos: o leitor de CSV não reclama, só distribui os dados nas colunas erradas.
+Usar `csv.writer`, que escapa o separador sozinho, e conferir a contagem de
+campos de cada linha.

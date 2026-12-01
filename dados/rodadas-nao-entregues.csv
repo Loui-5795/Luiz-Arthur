@@ -1,0 +1,10 @@
+data;rodada;causa;codigo_http;origem_da_falha;observacao
+22/11/2026;19h;portal inutilizavel por lentidao;;origem da Caixa;busca em 370s, uma pagina de detalhe falhou apos 1.055s, coleta completa levaria ~14h
+23/11/2026;07h;origem da Caixa nao responde;504;origem da Caixa;pagina de erro da Azion. A pagina estatica, servida do cache, respondeu 200 em 42s
+28/11/2026;19h;bot manager barrando a consulta;403;borda (Azion);primeira operacao real do reconhecimento da pagina de erro, acrescentado em 23/11
+29/11/2026;07h;bot manager barrando a consulta;403;borda (Azion);pausa entre lotes elevada de 0,4s para 2,0s nesta rodada
+29/11/2026;19h;bot manager barrando a consulta;403;borda (Azion);constatado que a reducao de ritmo nao testava a hipotese: o 403 ocorre na busca
+30/11/2026;07h;recusa do endereco de saida em todo o dominio;403;borda (Azion);www.caixa.gov.br, host nunca requisitado pela rotina, devolve o mesmo 403
+30/11/2026;19h;recusa do endereco de saida em todo o dominio;403;borda (Azion);rodada usada para preparar o coletor avulso em ferramentas/
+01/12/2026;07h;recusa do endereco de saida em todo o dominio;403;borda (Azion);conteiner reconstruido entre rodadas e o bloqueio permaneceu: recusa de faixa
+01/12/2026;19h;recusa do endereco de saida em todo o dominio;403;borda (Azion);sem novidade, verificacao por uma requisicao ao host vizinho
