@@ -8,3 +8,4 @@ data;rodada;causa;codigo_http;origem_da_falha;observacao
 30/11/2026;19h;recusa do endereco de saida em todo o dominio;403;borda (Azion);rodada usada para preparar o coletor avulso em ferramentas/
 01/12/2026;07h;recusa do endereco de saida em todo o dominio;403;borda (Azion);conteiner reconstruido entre rodadas e o bloqueio permaneceu: recusa de faixa
 01/12/2026;19h;recusa do endereco de saida em todo o dominio;403;borda (Azion);sem novidade, verificacao por uma requisicao ao host vizinho
+02/12/2026;07h;recusa do endereco de saida em todo o dominio;403;borda (Azion);sem novidade, oitava rodada. Certame de 04/12 a dois dias
