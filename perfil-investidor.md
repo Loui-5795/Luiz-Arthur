@@ -173,8 +173,14 @@ A oitava foi feita em 24/11/2026 e está em aberto: ou o lote de Aririú da
 Formiga permanece fora da lista, ou reaparece em Venda Online até cerca de
 29/11. Ver a seção daquela data. **A nona falhou**, e está registrada na seção
 de 27/11: um lote previsto para sair em 08/12 saiu em 27/11, antes do próprio
-1º leilão. **Placar: nove previsões, sete confirmações, uma em aberto, uma
-falhada.**
+1º leilão. As quatro de 28/11 confirmaram-se à data, todas.
+
+**As cinco previstas para 05/12 são `NÃO OBSERVÁVEIS`**: o bloqueio do portal
+impediu a coleta, e previsão sem observação não entra no placar em nenhum dos
+dois sentidos. Ver a seção de 05/12.
+
+**Placar: quatorze previsões, onze confirmações, uma falhada, uma em aberto e
+uma não observável.**
 
 A sétima é a de maior valor probatório da série, por três razões. Foi a única
 **anunciada dois dias antes** do fato, em 03/11, e repetida em três rodadas. Foi
@@ -588,6 +594,32 @@ descartada em silêncio — justamente o dado que mede quantas vezes um lote rod
 sem ser arrematado. A chave passou a ser **(data, lote)**, e o caso foi testado
 nos dois sentidos: duas saídas do mesmo lote em datas distintas entram ambas;
 a repetição exata continua sendo descartada.
+
+### A previsão que não se pode cobrar — 05/12/2026
+
+Hoje era o dia. Os cinco lotes com certame em 04/12 — entre eles
+`878770638651-9` e `878771176139-0`, de Bela Vista — deveriam ter deixado a lista
+nesta manhã, pela regra medida em 24/11 e confirmada em quatro de quatro casos
+em 28/11.
+
+**Não sei se saíram, e não vou saber.** Décima quarta rodada barrada; a praça
+está sem retrato desde 28/11.
+
+**Esta previsão fica registrada como `NÃO OBSERVÁVEL`, e não como falhada nem
+como confirmada.** A distinção é a mais importante deste registro: previsão
+falhada é informação — diz que a regra tem exceção, e foi assim que a de 27/11
+entrou no placar. **Previsão sem observação não é informação de espécie alguma**,
+e lançá-la como acerto, por confiança na regra, ou como erro, por escrúpulo,
+corromperia o placar nos dois sentidos.
+
+**Placar, portanto, inalterado: quatorze previsões, onze confirmações, uma
+falhada, uma em aberto — e uma não observável.**
+
+O que se perdeu aqui não é a aposta: é a medição. **Cada janela que se fecha sem
+observação é um caso que não entra na série**, e a série é o único ativo que este
+acompanhamento acumulou enquanto nenhum lote passou no mandato. Quinze dias sem
+coleta custam mais à base de conhecimento do que à carteira — porque a carteira
+não comprou nada e não compraria: todos os lotes reprovavam.
 
 ### As rodadas não entregues passam a ter tabela própria — 01/12/2026, 19h
 
