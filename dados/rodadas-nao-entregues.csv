@@ -19,3 +19,4 @@ data;rodada;causa;codigo_http;origem_da_falha;observacao
 06/12/2026;07h;recusa do endereco de saida em todo o dominio;403;borda (Azion);decima sexta rodada. Nono dia de bloqueio
 06/12/2026;19h;recusa do endereco de saida em todo o dominio;403;borda (Azion);decima setima rodada
 07/12/2026;07h;recusa do endereco de saida em todo o dominio;403;borda (Azion);decima oitava rodada. Decimo dia de bloqueio
+07/12/2026;19h;recusa do endereco de saida em todo o dominio;403;borda (Azion);decima nona rodada
