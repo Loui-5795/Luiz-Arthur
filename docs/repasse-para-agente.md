@@ -4,9 +4,16 @@ Documento de passagem de bastão. Escrito para que **outro agente de IA** assuma
 este projeto sem repetir o que já foi descoberto, e para que não reintroduza os
 defeitos que já foram corrigidos.
 
-Data de corte: **28/09/2026**. Repositório: `Loui-5795/Luiz-Arthur`, branch
-`claude/venda-imoveis-caixa-access-22lqqc`. 29 commits, 20 planilhas geradas,
-12 dias de operação contínua.
+Data de corte: **08/12/2026**. Repositório: `Loui-5795/Luiz-Arthur`, branch
+`claude/venda-imoveis-caixa-access-22lqqc`. **175 commits, 141 planilhas
+geradas, 142 coletas, 102 dias de operação** desde 28/08/2026.
+
+> **Estado em 08/12/2026, leia primeiro:** a coleta está **interrompida há onze
+> dias**. A borda da Caixa (Azion) responde **HTTP 403** ao endereço de saída
+> deste ambiente, **em todo o domínio `caixa.gov.br`** — ver §4.5. Vinte e uma
+> rodadas não entregues estão registradas em `dados/rodadas-nao-entregues.csv`.
+> O caminho preparado é `ferramentas/coletar-no-seu-computador/`, que a
+> investidora roda na própria rede.
 
 Quem usa: **contadora e perita**, investidora pessoa física, sem experiência em
 programação. Pediu escrita em português culto formal. Não lê código — lê
@@ -170,6 +177,66 @@ falha de entrega, não escondido. Se voltar a ocorrer, a alternativa é a rotina
 abrir sessão nova a cada disparo em vez de acordar a sessão persistente — mais
 confiável, ao custo de a planilha chegar por notificação.
 
+### 4.5 O bloqueio de 28/11/2026 — o estado atual, e como diagnosticá-lo
+
+Desde a noite de **28/11/2026** a borda da Caixa responde **HTTP 403** com a
+página de erro padrão da Azion. **Não é o endpoint de busca, não é o portal de
+leilões e não é o volume de requisições da rotina.** A medição que decidiu:
+`www.caixa.gov.br` — a página inicial do banco, host que esta rotina **nunca
+requisitou** — devolve o mesmo 403. **A recusa é do endereço de saída do
+ambiente, em todo o domínio.**
+
+Evidência adicional: o contêiner da sessão foi reconstruído entre rodadas, o que
+normalmente troca o endereço de saída, e **o bloqueio permaneceu idêntico** —
+indício de recusa de **faixa** do provedor, não de endereço individual. Faixa de
+datacenter tende a ser permanente, porque é regra de política e não medida de
+contenção.
+
+**Regra de diagnóstico que fica, e que custou três dias de hipótese errada:**
+diante de bloqueio, **a primeira medição é num host vizinho que a rotina não
+usa**. Custa uma requisição e separa de uma vez *"bloquearam o que eu faço"* de
+*"bloquearam quem eu sou"*. Só depois valem hipóteses sobre ritmo, cabeçalhos ou
+endpoint. Eu fiz ao contrário: alterei a pausa entre requisições sob a hipótese
+do volume — providência correta como conduta, inútil como teste, porque o 403
+ocorre na busca, **antes** de qualquer página de detalhe.
+
+**Nunca contornar.** Não se troca identificação, não se varia origem, não se
+procura rota alternativa — seja o dado público ou não. Reporta-se o bloqueio e
+oferecem-se as alternativas legítimas.
+
+Os quatro modos de falha do portal já observados, com o que cada um significa:
+
+| Código | Página | Diagnóstico | Conduta |
+|---|---|---|---|
+| **504** | erro da borda | origem da Caixa não responde | passa sozinho, esperar |
+| **403** | erro da borda | recusa ao endereço de saída | política de quem publica |
+| **302** | redireciona | sessão não aquecida ou validador antirrobô | reaquecer e repetir |
+| **200** | resposta válida, zero lote | **praça vazia de fato** | registrar estoque zero |
+
+### 4.6 O coletor avulso, para rodar na rede da investidora
+
+`ferramentas/coletar-no-seu-computador/` — `coletar.py` (232 linhas, **só
+biblioteca padrão**: sem `openpyxl`, sem `curl`, sem instalação de pacote),
+`coletar.bat` para duplo clique no Windows, `COMO-USAR.md` em linguagem
+corrente.
+
+**A divisão é deliberada:** o computador dela faz **só a coleta**, que é a parte
+que depende da rede; triagem, precificação e planilha continuam no
+acompanhamento, a partir do CSV.
+
+**Cuidado que custou mais trabalho que o próprio coletor:** o esquema tem de
+bater **coluna por coluna** com o do `coletar_portal.py` — 36 colunas, mesmos
+nomes, mesma ordem. Um CSV mais curto seria lido pelo `conferir_coleta.py` como
+*campo que esvaziou em bloco*, que é o alarme de mudança na fonte — e dos piores
+alarmes falsos possíveis, porque **parece fato do mercado**. Verificado por
+comparação com o cabeçalho de um CSV real.
+
+Testado offline em oito casos (página de erro recusada, 36 campos extraídos,
+desconto calculado quando não declarado, terreno aceito pela área do terreno,
+lote sem preço recusado, coleta vazia sem gravar nada, coleta boa gerando CSV
+legível, esquema idêntico). **Não pôde ser testado contra o portal real** — a
+rede daqui está barrada. Limitação declarada, não suposição favorável.
+
 ---
 
 ## 5. Defeitos já encontrados e corrigidos
@@ -183,9 +250,35 @@ confiável, ao custo de a planilha chegar por notificação.
 | Situação de ocupação não chegava ao `triagem.py`, que a lê do campo de descrição | todo lote saía `DESCONHECIDO` e o peso de posse no score ficava errado | anexar a situação à descrição na coleta |
 | Modalidade vazia em Venda Online e Venda Direta | essas páginas não têm bloco de título de certame; o `triagem.py` dava nota neutra de segurança jurídica (5/10 em vez de 9) justamente nas duas modalidades que o mandato prefere | detectar pelos endpoints (`/venda-online/`, "Fazer uma proposta") |
 
-**Peculiaridade da fonte:** a situação de ocupação vem dentro de um **comentário
-HTML** — não aparece na tela do portal, mas está no código-fonte. É informação
-declarada pela Caixa e é extraída dali.
+**Peculiaridade da fonte:** a situação de ocupação vinha dentro de um
+**comentário HTML** — não aparecia na tela do portal, mas estava no
+código-fonte. **Em 10/10/2026 a Caixa retirou o campo de todos os lotes**;
+desde então grava-se `NAO DECLARADO`, nunca vazio, porque campo vazio se
+confunde com desocupado e supor desocupação é supor a favor.
+
+### 5.1 Defeitos corrigidos entre 29/09 e 08/12 — a segunda safra
+
+| Defeito | Efeito | Correção |
+|---|---|---|
+| `IF()` dentro da fórmula de VVR na planilha | o `conferir_planilha.py` não avalia `IF()` e acusava 15 erros | escolher a banda de área **em Python, na montagem**, não por fórmula na célula |
+| `ESSENCIAIS` exigia `Area privativa` de **todo** lote | **terreno não tem área privativa por natureza**: o lote reprovava o teste de completude e derrubava a coleta da cidade inteira | campos de área **por tipo de imóvel** (`AREA_POR_TIPO`) |
+| Dedup do histórico de saídas pela chave `id` | lote que sai **duas vezes** teria a segunda saída apagada em silêncio | chave `(data_saida, id)` |
+| `panorama.py` contava cada lote pela **primeira** versão | lote que muda de modalidade seguia somando na coluna antiga, numa tabela que existe para dizer o que vale **hoje** | contar pela versão mais recente |
+| `curl()` aceitava qualquer resposta com mais de 50 caracteres | **a página de erro da borda tem 10.427 bytes** e seria lida como ficha de imóvel, gerando lote de campos vazios em vez de falha declarada | reconhecer a página de erro (`pagina_de_erro`) e recusá-la |
+| Tempo-limite de 60 s no `curl()` | a própria borda do portal só desiste aos 120 s, e uma página simples levou 42 s — lentidão era classificada como falha | 120 s |
+| Mensagem de falha dizia que praça vazia e antirrobô "daqui se parecem" | **deixou de ser verdade** quando o coletor aprendeu a reconhecer a página de erro: ele sabia a diferença e não a dizia | `ULTIMA_FALHA` registra o motivo e a mensagem o reproduz |
+| CSV de controle escrito à mão, com `;` dentro de um campo | três de nove linhas com campos a mais, **num arquivo que continuava bem formado aos olhos** — o leitor de CSV não reclama, só põe os dados nas colunas erradas | `csv.writer` sempre, e conferir a contagem de campos de cada linha |
+
+**Três lições de método que valem mais que os consertos**, porque se repetiram:
+
+1. **Teste de validade verifica identidade, não tamanho.** "Veio alguma coisa?"
+   não responde "veio a coisa certa?".
+2. **Arquivo bem formado não é arquivo correto.** Foi o vício do `;` no CSV e o
+   da concatenação com `tail -n +2` entre esquemas diferentes (29/10). Dado
+   delimitado só se grava com ferramenta que conheça o delimitador.
+3. **Instrumento que ganha capacidade nova e conserva a mensagem antiga mente
+   por omissão** — diz que não sabe o que já sabe. Ao melhorar o instrumento,
+   revise o que ele **declara**, não só o que ele faz.
 
 ---
 
@@ -219,6 +312,12 @@ liquidez comprovada ali e não serve à tese de flip.
 
 ### 6.2 Os três lotes da praça-alvo, e por que nenhum fecha
 
+> **Retrato de 28/09/2026, mantido pelo valor histórico.** Em 28/11 o estoque
+> era de 47 lotes, com 11 aprovados e 9 em Bela Vista. A conclusão desta seção
+> — *o negócio existe, o capital não alcança* — **foi superada pela de §6.8**:
+> o obstáculo decisivo não é só o caixa, é a distância de 19,4 pontos entre o
+> desconto que o mandato exige e o que esta praça oferece.
+
 Todos apartamento de 2 dormitórios com 1 vaga, **todos ocupados**, **todos
 Leilão SFI**, todos com matrícula individualizada. Preço = piso do 2º leilão.
 
@@ -247,6 +346,12 @@ diferindo só no dígito do bloco foram avaliados em **R$ 258.000 e R$ 223.000**
 
 ### 6.4 O que a modalidade determina (n=18)
 
+> **Contagem de 28/09/2026.** Em 08/12 são **67 lotes distintos em 142
+> coletas**: 53 em Leilão SFI, 8 em Licitação Aberta, 5 em Venda Online.
+> Recalcule sempre com o `panorama.py` — a tabela à mão envelhece sem parecer
+> velha. **As duas leituras desta seção continuam válidas:** o teto de
+> condomínio acompanha a modalidade, o financiamento não.
+
 | Modalidade | Lotes | Teto de condomínio | Permite financiamento |
 |---|---|---|---|
 | Leilão SFI | 15 | **0** | 0 |
@@ -262,6 +367,13 @@ O **financiamento não acompanha a modalidade**: dos dois lotes de Venda Online,
 um permite SBPE e o outro é "exclusivamente à vista". Confere-se lote a lote.
 
 ### 6.5 Como os lotes saem da lista (n=5, todas no 2º anel)
+
+> **SUPERADA por §6.10, que mede o mesmo em n=25.** Mantida porque registra o
+> estado do conhecimento em 28/09 e porque a ressalva final dela — *um único
+> lote que saia entre as duas datas derruba a conclusão* — **foi honrada**: em
+> 15 de 15 lotes que chegaram ao 1º leilão, nenhum saiu antes do 2º. Note que
+> a redação antiga dizia `5 de 5` **sem explicitar o denominador**, vício
+> corrigido em 28/11.
 
 | Constatação | n | Conclusão |
 |---|---|---|
@@ -279,12 +391,187 @@ retirada são indistinguíveis daqui, e o registro nunca supõe qual foi. Cinco
 casos não são estatística — **um único lote que saia entre as duas datas derruba
 a conclusão**.
 
+### 6.6 A lei de preços do Leilão SFI, medida em 57 lotes
+
+| Fator do **1º leilão** (preço ÷ avaliação) | Lotes |
+|---|---|
+| **1,000000 exato** | **51** |
+| de 1,000037 a 1,084908 | 6 |
+
+| Fator do **2º leilão** | Lotes |
+|---|---|
+| **0,600000 exato** | 33 |
+| acima de 0,600000 (até 1,583840) | 24 |
+| **abaixo de 0,600000** | **zero** |
+
+> **1º leilão = o maior entre a avaliação e a dívida consolidada.**
+> **2º leilão = o maior entre 60% da avaliação e a dívida consolidada.**
+
+Uma fórmula com um piso explica todo o estoque: os 33 lotes parados em 0,600000
+são os de dívida abaixo de 60% da avaliação; os 24 acima, inclusive o caso de
+**desconto negativo a 1,583840**, são os de dívida acima disso.
+
+**Ressalva legal que o novo agente não deve repetir mal.** Chamei os 0,600000 de
+"piso legal" até 25/11, **e isso foi retificado**: pela redação original do art.
+27 da Lei 9.514/1997 o mínimo legal é **a dívida e encargos**; onde a dívida é
+menor, os 60% são **piso comercial da Caixa**. E há ponto em aberto: **a Lei
+14.711/2023 alterou o § 2º do art. 27**, havendo ainda decisão do STJ (REsp
+2.096.465/SP) no sentido de que, após essa lei, não se aceita no 2º leilão lance
+inferior à metade da avaliação. **Não confirmei o texto vigente**, porque
+`planalto.gov.br` não está na lista de domínios liberados. **Não cite o artigo a
+partir de resumo de terceiro** — num dossiê que ela pode levar a juízo, isso é
+pior que não citar. Nada do que se calculou depende disso: os números saem dos
+preços publicados.
+
+### 6.7 A escada da reoferta, e o preço tabelado
+
+**Leilão SFI → Licitação Aberta → Venda Online.** Fracassado o certame, o imóvel
+passa ao ativo da Caixa e é reofertado **com referência na avaliação**, e não
+mais na dívida. Daí quedas grandes que **não são desconto concedido**: são troca
+de referência.
+
+Os fatores de reoferta **são tabelados**, idênticos à sexta decimal em lotes de
+editais, cidades e tipos diferentes — contados em toda a série:
+
+| Fator | Desconto | Lotes distintos |
+|---|---|---|
+| **0,637314** | 36,27% | **7** |
+| **0,583884** | **41,61%** | 3 |
+| 0,604413 | 39,56% | 1 |
+| 0,621381 | 37,86% | 1 — único degrau observado |
+
+Casos de reoferta medidos: `−32,00%` (Potecas, SFI 0,937203 → LA 0,637314),
+`−63,13%` (Kobrasol, o lote do desconto negativo), `−22,67%` (Centro de
+Palhoça), `−2,69%`, `0,00%` e `+0,42%` (renovação de edital).
+
+**Não são preço de mercado: são parâmetro administrativo do vendedor.** Não
+arrisque a fórmula que os produz; registre o fato, que é verificável.
+
+### 6.8 A CONCLUSÃO DECISIVA — a espera não é alavanca
+
+**O mandato, para 43,80 m² em Bela Vista avaliado em R$ 258.000, admite lance de
+até R$ 100.541 — exige 61,0% de desconto. O melhor que a reoferta oferece é
+41,61%.**
+
+**A distância é de 19,4 pontos percentuais e não se fecha esperando.** Descer a
+escada das modalidades leva o desconto de 40% a 41,6%, não a 61%.
+
+E o único mecanismo pelo qual a espera produziria desconto está medido: **um
+degrau de −2,50% em lote que permanece anunciado, após 61 dias de preço
+inalterado** (lote comercial do Estreito, único caso em 142 coletas; o
+`degraus.py` existe para apanhá-los). A esse passo, chegar aos 61% pediria
+dezesseis degraus, **dois anos e oito meses**.
+
+Restam **três alavancas, e só elas: a margem exigida, os custos fixos e o
+capital.** A quarta — aguardar a reoferta — está descartada com número.
+
+### 6.9 O R$/m² depende da banda de área
+
+| Banda | Anúncios | R$/m² mediano |
+|---|---|---|
+| 42 a 49 m² | 13 | **R$ 5.913** |
+| 50 a 62 m² | 12 | **R$ 5.333** |
+
+**A unidade maior vende por 9,8% menos por metro quadrado.** O `planilha.py`
+escolhe a banda pela área do lote, na montagem. Num lote de 55,98 m² a banda
+errada daria margem de 23,0% e a correta dá 9,0% — **quatorze pontos
+dependiam de qual coluna da mesma planilha se consultava**.
+
+**Lição de método, a mais transferível do projeto:** o erro não era de cálculo
+nem de fonte, era de **aderência da amostra ao objeto**. A mediana estava
+correta e respondia a outra pergunta. Em perícia é o vício de tomar laudo de
+imóvel semelhante por laudo do imóvel periciado.
+
+### 6.10 Como os lotes saem da lista — agora n=25
+
+| Constatação | n | Situação |
+|---|---|---|
+| Saída posterior ao certame | **19 de 21** | medida em 24/11 |
+| **Nenhum saiu entre o 1º e o 2º leilão** | **15 de 15** (dos que chegaram ao 1º) | recontada em 28/11 |
+| Licitação Aberta: saída em **`+1` dia** do certame único | **5 de 5** | medida em 24/11 |
+| Leilão SFI: saída de `+5` a `+7` dias do 1º leilão (depois do 2º) | 15 | — |
+| Saída **antes** do 1º certame | 3 de 21 | purgação, suspensão ou retirada |
+| `+1` dia significa arremate | 3 de 4 não voltaram | **não se afirma — n pequeno** |
+
+**Consequência prática:** o 2º leilão é o único momento de entrada que esta
+praça oferece. O 1º pede a avaliação, e não há risco de o lote escapar entre as
+duas datas.
+
+**O `historico.py` imprime, em cada ausência, os dias que a separam do 1º
+certame**, com alarme para ausência anterior ao certame — que é anomalia e pede
+conferência na fonte.
+
+### 6.11 A ausência em Venda Online não é saída, e tem hora do dia
+
+| | |
+|---|---|
+| Ausências registradas em Venda Online | **12** |
+| Lotes distintos envolvidos | 5 |
+| Desses, quantos voltaram | **5** |
+| **Saídas reais em Venda Online** | **zero** |
+
+**Doze ausências, nenhuma saída.** Sem a regra, o histórico teria doze saídas
+falsas contaminando a estatística de piso de arremate — que é o número que
+calibra lance futuro. A regra nasceu de uma **retratação** em 02/10, por um
+único caso.
+
+E a ausência tem assinatura horária: **11 das 12 ocorreram na rodada das 19h**,
+com as coletas equilibradas em 67 rodadas de cada turno. Por acaso, a chance
+seria de 0,59%. **A busca da noite omite lote de Venda Online** — defeito
+conhecido do portal, não movimento do mercado.
+
+**Não tente substituir a quarentena por consulta direta à ficha.** Testado em
+25/11: o `detalhe-imovel.asp` só devolve dados quando a busca da cidade, **na
+mesma sessão**, registrou aquele lote; consultado por identificador isolado,
+devolve a mesma página genérica de 25 KB para lote existente e para lote que
+saiu de verdade. **O portal não tem consulta por identificador independente da
+busca.** A quarentena não é paliativo: é o instrumento.
+
+### 6.12 O placar de previsões — e a terceira categoria
+
+**Quatorze previsões: onze confirmações, uma falhada, uma em aberto, uma NÃO
+OBSERVÁVEL.**
+
+A falhada (27/11) é informação: um lote previsto para sair em 08/12 saiu em
+27/11, **antes do próprio 1º leilão** — a regra acerta o dia em que a janela se
+fecha, não garante que a janela não seja interrompida. São duas perguntas, e só
+a primeira tem resposta medida.
+
+A **não observável** (05/12) é a lição de registro: cinco lotes deveriam ter
+saído e o bloqueio impediu a coleta. **Previsão sem observação não é informação
+de espécie alguma**, e lançá-la como acerto por confiança na regra, ou como erro
+por escrúpulo, corromperia o placar nos dois sentidos. **Toda tabela de
+resultados precisa de uma linha visível para "não apurado"** — quando ela não
+existe, os casos não apurados se distribuem silenciosamente entre as outras duas
+e a tabela perde valor probatório.
+
 ---
 
 ## 7. A rotina automática
 
 Roda às **07h e 19h**, todos os dias, fuso de Brasília (cron `0 10,22 * * *` em
-UTC). Entrega o `.xlsx` na conversa e comita na branch.
+UTC). Entrega o `.xlsx` na conversa e comita na branch. **São onze passos**, com
+os comandos exatos em `docs/rotina-varredura.md` — essa é a fonte, não este
+documento.
+
+**Scripts acrescentados depois de 28/09**, todos em
+`.claude/skills/leilao-imoveis/scripts/`:
+
+| Script | Para quê | Por que existe |
+|---|---|---|
+| `conferir_coleta.py` | acusa campo que esvaziou **em bloco** entre duas coletas | em 10/10 a Caixa retirou a ocupação de todos os lotes de uma vez: **campo que esvazia para todos é mudança na fonte, não fato do mercado** |
+| `degraus.py` | variação de preço de lote que **permaneceu** sob a **mesma** modalidade | distingue degrau de **reoferta**, que é outra coisa e vive no `retornos.csv`; confundi-los superestimaria muito o desconto que a espera produz |
+| `panorama.py` | conta o estoque por modalidade, pela versão mais recente de cada lote | a tabela feita à mão envelheceu sem parecer velha |
+
+**Arquivos de registro em `dados/`:** `historico-saidas.csv` (25 saídas),
+`ausencias-pendentes.csv` (quarentena), `ausencias-venda-online.csv` (12),
+`retornos.csv` (7), `degraus-preco.csv` (1), `panorama-modalidade.csv`,
+`rodadas-nao-entregues.csv` (21).
+
+**Rodada não entregue é tabela, não seção.** Entra em
+`dados/rodadas-nao-entregues.csv`; seção em prosa no `perfil-investidor.md` só
+quando houver fato novo. Repetir a mesma prosa a cada doze horas é, no dossiê, o
+mesmo vício que a rotina proíbe no resumo.
 
 O resumo que acompanha tem **no máximo três linhas** e fala só do que **mudou**:
 lote novo, preço que caiu, lote que saiu, certame a menos de 7 dias. **Se nada
@@ -329,6 +616,30 @@ pagamento do edital — leilão costuma ter prazo curto demais para isso.
 
 Ocupação e risco jurídico seguem `A DEFINIR`. A triagem roda com o padrão da
 skill, não com o critério dela.
+
+### 8.2-A Domínios de rede — duas liberações pedidas e não decididas
+
+Pedi duas vezes e **o pedido de autorização foi fechado antes de lhe ser
+apresentado**, porque a rodada seguinte da rotina disparou em cima dele. **Não é
+recusa dela.** Os dois domínios, com a falta já documentada:
+
+- **`challenges.cloudflare.com`** — é o verificador sem o qual
+  `imoveis-sc.com.br` recusa a coleta de comparáveis. O domínio da fonte **já
+  está liberado**; o que falta é o verificador, e sem ele nenhum navegador
+  resolve o desafio. **Os comparáveis estão congelados em 23/09/2026** e toda
+  margem calculada desde então repousa sobre referência que envelhece. **É a
+  maior incerteza aberta do acompanhamento.**
+- **`planalto.gov.br`** — para conferir o art. 27 da Lei 9.514/1997 no texto
+  oficial, depois da alteração de 2023 (§6.6).
+
+### 8.2-B O Centro de Palhoça está fora da praça-alvo — decisão dela
+
+O lote `144441764402-0`, apartamento de 72,45 m² no **Centro de Palhoça**, a
+36,3% de desconto, está na cidade-alvo e **fora da lista de bairros** do
+mandato. A triagem o descarta por isso, e corretamente — mas o descarte é de
+regra, não de mérito. **Incluir o Centro é decisão dela**, e enquanto não
+houver, não se levantam comparáveis do bairro nem se precifica o lote: seria
+responder a pergunta que ela não fez.
 
 ### 8.3 Bot de Telegram — a tarefa que provavelmente motivou este repasse
 
@@ -386,14 +697,36 @@ Estas não são preferências de estilo: são o contrato de confiança do projet
 ## 10. Primeiros passos sugeridos para quem assume
 
 1. Ler `perfil-investidor.md` inteiro. É o mandato, e nada se decide sem ele.
-2. Ler `docs/rotina-varredura.md` — os oito passos com os comandos exatos.
-3. Rodar uma varredura manual e conferir que sai 15 a 18 lotes, 3 aprovados, e
-   que o `conferir_planilha.py` acusa 64 células e 0 erro.
-4. **Perguntar a ela sobre o FGTS.** É a pergunta de maior valor em aberto.
-5. Se o pedido for o bot: confirmar A ou B, liberar `api.telegram.org`, e pedir
+   **Leia também as seções de 19/11 a 05/12**: são as que contêm as conclusões
+   que mudaram a tese.
+2. Ler `docs/rotina-varredura.md` — os onze passos com os comandos exatos.
+3. **Conferir o estado do bloqueio antes de qualquer coisa:** uma requisição a
+   `www.caixa.gov.br`. Se 403, a coleta está barrada e a rodada não se entrega —
+   nunca mande a planilha anterior no lugar.
+4. Se voltar a coletar: rodar uma varredura manual e conferir que o
+   `conferir_coleta.py` sai sem acusar campo esvaziado e que o
+   `conferir_planilha.py` acusa **0 erro**. Em 28/11 a coleta íntegra deu **47
+   lotes e 11 aprovados**.
+5. **Perguntar a ela sobre o FGTS.** Segue sendo a pergunta de maior valor em
+   aberto, e os lotes de Bela Vista aceitam FGTS.
+6. **Apresentar outra vez os dois domínios** (§8.2-A) num momento em que nada
+   esteja agendado logo atrás — foi o que fez os dois pedidos anteriores
+   morrerem.
+7. Se o pedido for o bot: confirmar A ou B, liberar `api.telegram.org`, e pedir
    token e `chat_id` — o token por secrets, nunca por conversa.
-6. Não mexer no `viabilidade.py` sem rodar `--exemplo` antes e depois. As
+8. Não mexer no `viabilidade.py` sem rodar `--exemplo` antes e depois. As
    fórmulas da planilha são conferidas contra a saída dele.
+
+### O que **não** refazer — já foi tentado e falhou
+
+| Tentativa | Resultado | Data |
+|---|---|---|
+| CSV estático por UF | antirrobô, 5 de 5 redirecionamentos | — |
+| Playwright com o Chromium do ambiente, para os comparáveis | o desafio não carrega: `challenges.cloudflare.com` bloqueado | 05/10 |
+| Fontes de preço **fechado** (IBGE, dados.gov.br, Receita, SINAPI, Prefeitura) | 403 de política em quatro, 504 em uma, TLS inválido na Prefeitura | 12/10 |
+| Consulta à ficha por identificador isolado | devolve página genérica, indistinguível entre lote existente e lote que saiu | 25/11 |
+| Reduzir o ritmo de requisições para destravar o 403 | não testa a hipótese: o 403 ocorre **na busca**, antes dos detalhes | 29/11 |
+| LibreOffice para recalcular `.xlsx` | não carrega nem arquivo de duas células | — |
 
 ---
 
