@@ -23,3 +23,4 @@ data;rodada;causa;codigo_http;origem_da_falha;observacao
 08/12/2026;07h;recusa do endereco de saida em todo o dominio;403;borda (Azion);vigesima rodada. Rodada usada para atualizar o repasse-para-agente.md
 08/12/2026;19h;recusa do endereco de saida em todo o dominio;403;borda (Azion);vigesima primeira rodada
 09/12/2026;07h;recusa do endereco de saida em todo o dominio;403;borda (Azion);vigesima segunda rodada. Decimo segundo dia de bloqueio
+09/12/2026;19h;recusa do endereco de saida em todo o dominio;403;borda (Azion);vigesima terceira rodada
