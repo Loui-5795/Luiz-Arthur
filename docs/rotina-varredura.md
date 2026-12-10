@@ -333,3 +333,25 @@ linhas ficaram com campos a mais, num arquivo que continuava bem formado aos
 olhos: o leitor de CSV não reclama, só distribui os dados nas colunas erradas.
 Usar `csv.writer`, que escapa o separador sozinho, e conferir a contagem de
 campos de cada linha.
+
+## Sentinela de bloqueio: use o endpoint que se precisa, não um vizinho
+
+Em 10/12/2026 a página inicial da Caixa, que eu vinha usando como sentinela,
+passou de **403 para 302** — e eu li isso como sinal de que o bloqueio havia
+caído. **Não havia:** o `carregaPesquisaImoveis.asp` continuava em 403 na mesma
+hora. O 302 era redirecionamento daquela página, que nada diz sobre a recusa.
+
+**Duas perguntas distintas, dois instrumentos distintos:**
+
+| Pergunta | Instrumento |
+|---|---|
+| *"Bloquearam o que eu faço ou quem eu sou?"* | **host vizinho** que a rotina não usa — uma requisição, resposta definitiva |
+| *"O bloqueio caiu?"* | **o endpoint de que se precisa**, e nenhum outro |
+
+A primeira se responde **uma vez**, no diagnóstico. A segunda se repete a cada
+rodada, e aí **só o alvo serve de sentinela** — qualquer substituto pode mudar
+de comportamento por razão própria e produzir falso positivo.
+
+**Regra geral:** sentinela que não é o próprio objeto precisa ser validada
+contra ele antes de merecer confiança. Sentinela nunca validada é suposição com
+aparência de medida.
