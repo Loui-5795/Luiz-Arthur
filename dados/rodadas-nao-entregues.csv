@@ -27,3 +27,4 @@ data;rodada;causa;codigo_http;origem_da_falha;observacao
 10/12/2026;07h;recusa do endereco de saida em todo o dominio;403;borda (Azion);vigesima quarta rodada. Decimo terceiro dia de bloqueio
 10/12/2026;19h;recusa do endereco de saida no endpoint de busca;403;borda (Azion);vigesima quinta rodada. Home da Caixa passou a 302 mas a busca segue 403: sentinela trocada
 11/12/2026;07h;recusa do endereco de saida no endpoint de busca;403;borda (Azion);vigesima sexta rodada. Sentinela agora e o proprio endpoint de busca
+11/12/2026;19h;recusa do endereco de saida no endpoint de busca;403;borda (Azion);vigesima setima rodada
