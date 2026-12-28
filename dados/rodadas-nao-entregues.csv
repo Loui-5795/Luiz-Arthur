@@ -60,3 +60,4 @@ data;rodada;causa;codigo_http;origem_da_falha;observacao
 26/12/2026;19h;recusa do endereco de saida no endpoint de busca;403;borda (Azion);quinquagesima setima rodada
 27/12/2026;07h;recusa do endereco de saida no endpoint de busca;403;borda (Azion);quinquagesima oitava rodada. Trigesimo dia de bloqueio
 27/12/2026;19h;recusa do endereco de saida no endpoint de busca;403;borda (Azion);quinquagesima nona rodada
+28/12/2026;07h;recusa do endereco de saida no endpoint de busca;403;borda (Azion);sexagesima rodada. Trigesimo primeiro dia de bloqueio
